@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>Gamertag & Team Name Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a2e;
+      --panel-2: #18233b;
+      --text: #f4f7ff;
+      --muted: #9aa8c2;
+      --accent: #7c9cff;
+      --accent-2: #9d7bff;
+      --line: rgba(255,255,255,.09);
+      --good: #71e0b2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 40px;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(94,121,255,.19), transparent 38%),
+        radial-gradient(ellipse at 95% 20%, rgba(157,123,255,.13), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(760px, 100%); margin: 0 auto; }
+    header { text-align: center; margin: 14px 0 26px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #bdcaff; background: rgba(124,156,255,.12);
+      border: 1px solid rgba(124,156,255,.22);
+      border-radius: 999px; padding: 7px 12px;
+      font-size: .76rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+    }
+    h1 { font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.06; margin: 17px 0 10px; letter-spacing: -.045em; }
+    .sub { color: var(--muted); margin: 0 auto; max-width: 520px; line-height: 1.6; }
+    .card {
+      background: linear-gradient(145deg, rgba(22,32,55,.97), rgba(16,24,42,.97));
+      border: 1px solid var(--line); border-radius: 22px;
+      padding: clamp(18px, 4vw, 28px);
+      box-shadow: 0 22px 70px rgba(0,0,0,.25);
+    }
+    .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+    .mode {
+      border: 1px solid var(--line); border-radius: 13px; padding: 12px 10px;
+      background: var(--panel-2); color: var(--muted); font-weight: 700; cursor: pointer;
+      transition: .18s ease;
+    }
+    .mode.active { color: white; border-color: rgba(124,156,255,.7); background: rgba(124,156,255,.17); box-shadow: inset 0 0 0 1px rgba(124,156,255,.12); }
+    label { display: block; color: #c7d1e6; font-size: .88rem; font-weight: 650; margin: 0 0 8px; }
+    .field { margin-bottom: 18px; }
+    select, input {
+      width: 100%; border: 1px solid var(--line); background: #0d1528;
+      color: var(--text); border-radius: 12px; padding: 13px 14px;
+      font: inherit; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,156,255,.13); }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .checkline { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .9rem; margin: 2px 0 20px; }
+    .checkline input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .primary {
+      width: 100%; border: 0; border-radius: 13px; padding: 15px 18px;
+      background: linear-gradient(100deg, var(--accent), var(--accent-2));
+      color: white; font-size: 1rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 9px 24px rgba(112,128,255,.22); transition: transform .15s, filter .15s;
+    }
+    .primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary:active { transform: translateY(0); }
+    .results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 12px; }
+    .results-head h2 { font-size: 1rem; margin: 0; }
+    .count { color: var(--muted); font-size: .8rem; }
+    .results { display: grid; gap: 9px; }
+    .result {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 14px; background: rgba(8,15,29,.62);
+      border: 1px solid var(--line); border-radius: 12px; min-width: 0;
+    }
+    .name { font-weight: 750; letter-spacing: .015em; overflow-wrap: anywhere; }
+    .copy {
+      flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel-2);
+      color: #dce5ff; padding: 8px 11px; border-radius: 9px; cursor: pointer; font-weight: 700;
+    }
+    .copy:hover { border-color: rgba(124,156,255,.55); }
+    .empty { color: var(--muted); text-align: center; padding: 20px 8px; border: 1px dashed var(--line); border-radius: 12px; }
+    .how { margin: 22px 4px 0; color: var(--muted); line-height: 1.65; font-size: .91rem; }
+    .how h2 { color: var(--text); font-size: 1.05rem; margin: 0 0 7px; }
+    .how ol { padding-left: 20px; margin: 8px 0 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 15px);
+      background: #eaf1ff; color: #14203b; padding: 10px 15px; border-radius: 999px;
+      font-size: .88rem; font-weight: 750; opacity: 0; pointer-events: none; transition: .2s;
+      box-shadow: 0 8px 30px rgba(0,0,0,.3);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { text-align: center; color: #71809c; font-size: .76rem; margin-top: 22px; }
+    @media (max-width: 520px) {
+      body { padding: 18px 12px 32px; }
+      header { margin-top: 10px; }
+      .options { grid-template-columns: 1fr; gap: 0; }
+      .result { padding: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="eyebrow">✦ Name generator</span>
+      <h1>Find your next<br> <span style="background:linear-gradient(90deg,#9eb7ff,#c2a8ff);-webkit-background-clip:text;background-clip:text;color:transparent">gamertag.</span></h1>
+      <p class="sub">Create fresh gamertags or team names in seconds. Generate a batch, pick your favorite, and copy it.</p>
+    </header>
+
+    <section class="card" aria-label="Name generator">
+      <div class="mode-row" role="group" aria-label="Name type">
+        <button class="mode active" id="gamerMode" type="button" aria-pressed="true">🎮 Gamertags</button>
+        <button class="mode" id="teamMode" type="button" aria-pressed="false">⚡ Team names</button>
+      </div>
+
+      <div class="options">
+        <div class="field">
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="all">Surprise me</option>
+            <option value="aggressive">Aggressive</option>
+            <option value="clean">Clean & simple</option>
+            <option value="funny">Funny</option>
+            <option value="mysterious">Mysterious</option>
+            <option value="competitive">Competitive</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="amount">How many?</label>
+          <select id="amount">
+            <option value="5">5 names</option>
+            <option value="10" selected>10 names</option>
+            <option value="15">15 names</option>
+            <option value="20">20 names</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="checkline"><input type="checkbox" id="numbers"> Add numbers to some names</label>
+      <button class="primary" id="generate" type="button">✦ Generate names</button>
+
+      <div class="results-head">
+        <h2 id="resultTitle">Your gamertags</h2>
+        <span class="count" id="count">Ready when you are</span>
+      </div>
+      <div class="results" id="results" aria-live="polite">
+        <div class="empty">Your generated names will show up here.</div>
+      </div>
+    </section>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <ol>
+        <li>Choose <strong>Gamertags</strong> for individual player names or <strong>Team names</strong> for a squad.</li>
+        <li>Pick a style and how many names you want.</li>
+        <li>Press <strong>Generate names</strong>, then tap <strong>Copy</strong> beside any name you like.</li>
+      </ol>
+      <p>Tip: If a name is already taken on your platform, try adding a number or changing a letter.</p>
+    </section>
+    <footer>Made for your next username or squad identity.</footer>
+  </main>
+  <div class="toast" id="toast" role="status">Copied to clipboard</div>
+
+  <script>
+    const gamerMode = document.getElementById('gamerMode');
+    const teamMode = document.getElementById('teamMode');
+    const styleSelect = document.getElementById('style');
+    const amountSelect = document.getElementById('amount');
+    const numbersCheck = document.getElementById('numbers');
+    const results = document.getElementById('results');
+    const count = document.getElementById('count');
+    const resultTitle = document.getElementById('resultTitle');
+    const toast = document.getElementById('toast');
+    let mode = 'gamer';
+    let toastTimer;
+
+    const gamerWords = {
+      aggressive: {
+        a: ['Savage','Ruthless','Vicious','Reaper','Rampage','Brutal','Feral','Wicked','Rogue','Venom'],
+        b: ['Strike','Fang','Havoc','Slayer','Rage','Hunter','Clutch','Fury','Wraith','Storm']
+      },
+      clean: {
+        a: ['Nova','Echo','Arctic','Solar','Neon','Drift','Pixel','Frost','Orbit','Aero'],
+        b: ['Wave','Shift','Pulse','Vibe','Glide','Spark','Motion','Cloud','Dash','Zen']
+      },
+      funny: {
+        a: ['Sneaky','Sleepy','Chunky','Wobbly','Crispy','Goofy','Tiny','Bouncy','Cheeky','Toasty'],
+        b: ['Potato','Waffle','Goose','Pickle','Muffin','Walrus','Noodle','Turnip','Donut','Hamster']
+      },
+      mysterious: {
+        a: ['Shadow','Phantom','Silent','Hollow','Obsidian','Cryptic','Midnight','Spectral','Eclipse','Unknown'],
+        b: ['Veil','Signal','Whisper','Raven','Cipher','Ghost','Mirage','Abyss','Shade','Omen']
+      },
+      competitive: {
+        a: ['Elite','Prime','Rapid','Tactical','Focused','Apex','Final','Steady','Perfect','Major'],
+        b: ['Clutch','Aim','Tempo','Strafe','Trigger','Victory','Focus','Ace','Precision','Zone']
+      }
+    };
+    const teamWords = {
+      aggressive: {
+        a: ['Iron','Savage','Rogue','Warpath','Thunder','Savage','Crimson','Unbroken','Deadly','Feral'],
+        b: ['Legion','Outlaws','Titans','Reapers','Wolves','Raiders','Renegades','Vipers','Warlords','Havoc']
+      },
+      clean: {
+        a: ['North','Blue','Silver','Solar','Neon','Summit','Bright','Rapid','Prime','Nova'],
+        b: ['Collective','Alliance','Orbit','United','Circuit','Horizon','Crew','Pulse','Dynasty','Squad']
+      },
+      funny: {
+        a: ['Crouching','Tactical','Accidental','Microwave','Suspicious','Unpaid','Confused','Hungry','Laggy','Sneaky'],
+        b: ['Grandpas','Potatoes','Gooses','Waffles','Loot Goblins','Chairmen','Noodles','Side Quests','Muffins','Couch Crew']
+      },
+      mysterious: {
+        a: ['Midnight','Phantom','Hidden','Eclipse','Silent','Ghost','Obsidian','Dark','Hollow','Shadow'],
+        b: ['Order','Protocol','Syndicate','Division','Watch','Circle','Vanguard','Network','Council','Unit']
+      },
+      competitive: {
+        a: ['Apex','Elite','Prime','Victory','Precision','Final','Rising','Topline','Limitless','Unmatched'],
+        b: ['Esports','Division','Academy','Dynasty','Squad','United','Champions','Force','Core','Team']
+      }
+    };
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function makeName() {
+      const chosenStyle = styleSelect.value === 'all'
+        ? pick(['aggressive','clean','funny','mysterious','competitive'])
+        : styleSelect.value;
+      const bank = mode === 'gamer' ? gamerWords : teamWords;
+      const words = bank[chosenStyle];
+      let name = mode === 'gamer' ? pick(words.a) + pick(words.b) : pick(words.a) + ' ' + pick(words.b);
+      if (mode === 'gamer' && Math.random() < 0.25) name = name.toUpperCase();
+      if (numbersCheck.checked && Math.random() < 0.65) name += Math.floor(10 + Math.random() * 990);
+      return name;
+    }
+    function generate() {
+      const total = Number(amountSelect.value);
+      const unique = new Set();
+      let attempts = 0;
+      while (unique.size < total && attempts < total * 10) {
+        unique.add(makeName());
+        attempts++;
+      }
+      results.replaceChildren();
+      [...unique].forEach(name => {
+        const item = document.createElement('div');
+        item.className = 'result';
+        const label = document.createElement('span');
+        label.className = 'name';
+        label.textContent = name;
+        const button = document.createElement('button');
+        button.className = 'copy';
+        button.type = 'button';
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', 'Copy ' + name);
+        button.addEventListener('click', () => copyName(name));
+        item.append(label, button);
+        results.append(item);
+      });
+      count.textContent = unique.size + ' generated';
+      resultTitle.textContent = mode === 'gamer' ? 'Your gamertags' : 'Your team names';
+    }
+    async function copyName(name) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(name);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = name;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.append(area);
+          area.select();
+          document.execCommand('copy');
+          area.remove();
+        }
+        toast.textContent = 'Copied: ' + name;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+      } catch {
+        toast.textContent = 'Copy unavailable — select the name to copy it';
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+    }
+    function setMode(nextMode) {
+      mode = nextMode;
+      gamerMode.classList.toggle('active', mode === 'gamer');
+      teamMode.classList.toggle('active', mode === 'team');
+      gamerMode.setAttribute('aria-pressed', String(mode === 'gamer'));
+      teamMode.setAttribute('aria-pressed', String(mode === 'team'));
+      resultTitle.textContent = mode === 'gamer' ? 'Your gamertags' : 'Your team names';
+      results.innerHTML = '<div class="empty">Press Generate names to create your list.</div>';
+      count.textContent = 'Ready when you are';
+    }
+    gamerMode.addEventListener('click', () => setMode('gamer'));
+    teamMode.addEventListener('click', () => setMode('team'));
+    document.getElementById('generate').addEventListener('click', generate);
+    generate();
+  </script>
+</body>
+</html>
